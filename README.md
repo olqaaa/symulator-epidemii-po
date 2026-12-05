@@ -1,6 +1,5 @@
 # Symulator Modelu Epidemicznego
-
-Projekt zaliczeniowy z przedmiotu **Programowanie Obiektowe** (Politechnika Poznańska — Instytut Informatyki).  
+ 
 Aplikacja realizuje **Temat nr 7: Symulator modelu epidemicznego**, umożliwiając symulację rozprzestrzeniania się chorób zakaźnych (modele SIR oraz SIS) z wykorzystaniem wymiennych strategii transmisji, REST API oraz wielowątkowości.
 
 ---
