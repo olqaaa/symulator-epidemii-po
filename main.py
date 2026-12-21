@@ -1,14 +1,14 @@
 import io
 import logging
 import os
-from typing import List
+from typing import List, Literal
 
 import matplotlib
 matplotlib.use("Agg")  # tryb bezokienkowy, wymagany dla serwera
 import matplotlib.pyplot as plt
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse, Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from modele.model_sir import ModelSIR
 from modele.model_sis import ModelSIS
@@ -43,14 +43,14 @@ DOSTEPNE_STRATEGIE = {
 
 class DaneSymulacji(BaseModel):
     nazwa: str = "Domyślny"
-    model: str = "SIR"
-    strategia: str = "standardowa"
-    populacja: int = 1000
-    poczatkowi_zakazeni: int = 10
-    beta: float = 0.3
-    gamma: float = 0.1
-    dni: int = 30
-    prog_zakazen: float = 0.2
+    model: Literal["SIR", "SIS"] = "SIR"
+    strategia: Literal["standardowa", "kwarantanna"] = "standardowa"
+    populacja: int = Field(default=1000, gt=0)
+    poczatkowi_zakazeni: int = Field(default=10, ge=0)
+    beta: float = Field(default=0.3, gt=0, le=1)
+    gamma: float = Field(default=0.1, gt=0, le=1)
+    dni: int = Field(default=60, gt=0)
+    prog_zakazen: float = Field(default=0.2, gt=0, le=1)
 
 
 def stworz_model(dane: DaneSymulacji):
@@ -129,7 +129,7 @@ def uruchom_symulacje_wsadowo(lista_danych: List[DaneSymulacji]):
 
 
 @app.post("/symuluj/wykres")
-def uruchom_symulacje_wykres(dane: DaneSymulacji):
+def uruchom_symulacje_wykres(dane: DaneSymulacji = Depends()):
     wynik = uruchom_symulacje(dane)
     przebieg = wynik["przebieg"]
 
