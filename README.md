@@ -1,6 +1,6 @@
 # Symulator Modelu Epidemicznego
- 
-Aplikacja realizuje **Temat nr 7: Symulator modelu epidemicznego**, umożliwiając symulację rozprzestrzeniania się chorób zakaźnych (modele SIR oraz SIS) z wykorzystaniem wymiennych strategii transmisji, REST API oraz wielowątkowości.
+
+Aplikacja realizuje **Temat nr 7: Symulator modelu epidemicznego**, umożliwiając symulację rozprzestrzeniania się chorób zakaźnych (modele SIR oraz SIS) z wykorzystaniem wymiennych strategii transmisji, REST API, dynamicznego generowania wykresów oraz wielowątkowości.
 
 ---
 
@@ -8,8 +8,8 @@ Aplikacja realizuje **Temat nr 7: Symulator modelu epidemicznego**, umożliwiaj�
 
 ```text
 symulator-epidemii-po/
-├── main.py                      # Punkt startowy aplikacji, REST API (FastAPI) oraz logowanie błędów
-├── test_symulator.py            # Testy jednostkowe (pytest)
+├── main.py                      # Punkt startowy aplikacji, REST API (FastAPI), wykresy oraz logowanie błędów
+├── test_symulator.py            # Testy jednostkowe (pytest – 7 testów)
 ├── requirements.txt             # Lista zależności projektu
 ├── wyjatki/
 │   ├── __init__.py
@@ -45,12 +45,20 @@ symulator-epidemii-po/
 | **1e. Organizacja w pakiety** | Logiczny podział kodu na pakiety z plikami `__init__.py`: `modele`, `strategie`, `uslugi`, `wyjatki`. | Struktura katalogów |
 | **1f. Zasady SOLID** | **SRP** (rozdzielenie matematyki modeli, zapisu plików i API), **OCP** (rozszerzanie przez dziedziczenie), **DIP** (`SilnikSymulacji` operuje na abstrakcjach `ModelEpidemiczny` i `RepozytoriumWynikow`). | Cały projekt |
 | **1g. Rozszerzalność bez zmiany przebiegu** | Dodanie nowego modelu (np. SEIR) lub strategii wymaga jedynie utworzenia nowej klasy dziedziczącej po bazowej i zarejestrowania jej w fabryce, bez modyfikacji pętli symulacji. | `modele/`, `strategie/`, `main.py` |
-| **2. Poprawność funkcjonalna** | Weryfikacja obliczeń (zachowanie liczebności populacji, wpływ kwarantanny, obsługa błędów) za pomocą testów jednostkowych. | `test_symulator.py` |
+| **2. Poprawność funkcjonalna** | Weryfikacja obliczeń (zachowanie liczebności populacji, wpływ kwarantanny, obsługa błędów) za pomocą 7 testów jednostkowych. | `test_symulator.py` |
 | **3. Trwałość danych** | Automatyczny zapis pełnego przebiegu każdej symulacji do plików `.json` w katalogu `wyniki/`. | `uslugi/zapis_danych.py` (`RepozytoriumJSON`) |
-| **4. Interfejs (REST API)** | Endpointy `POST /symuluj` oraz `POST /symuluj/wsadowo` w FastAPI z interaktywną dokumentacją Swagger UI (`/docs`). | `main.py` |
-| **5. Wyniki ustrukturyzowane** | Zwracanie wyników dzień po dniu w ustrukturyzowanym formacie JSON gotowym do odczytu przez systemy zewnętrzne. | `main.py` |
+| **4. Interfejs (REST API)** | Endpointy `POST /symuluj`, `POST /symuluj/wsadowo` oraz `POST /symuluj/wykres` w FastAPI z interaktywną dokumentacją Swagger UI (`/docs`). | `main.py` |
+| **5. Wyniki ustrukturyzowane i wizualizacja** | Zwracanie wyników dzień po dniu w formacie JSON oraz dynamiczne generowanie wykresu przebiegu epidemii w formacie PNG (`matplotlib`). | `main.py` |
 | **6. Obsługa błędów i logowanie** | Własny wyjątek `NiepoprawnyParametrError`, globalny handler HTTP 400 w API oraz trwały zapis błędów do pliku `logi/aplikacja.log`. | `wyjatki/bledy_symulacji.py`<br>`main.py` |
 | **8. Wielowątkowość (bonus)** | Równoległe uruchamianie wielu scenariuszy symulacji jednocześnie przy użyciu puli wątków `ThreadPoolExecutor`. | `uslugi/silnik_symulacji.py` |
+
+---
+
+## Endpointy REST API
+
+* **`POST /symuluj`** – uruchamia pojedynczą symulację (`SIR` lub `SIS`) i zwraca pełny przebieg dzień po dniu w formacie JSON.
+* **`POST /symuluj/wsadowo`** – przyjmuje listę scenariuszy i uruchamia je równolegle w puli wątków (`ThreadPoolExecutor`).
+* **`POST /symuluj/wykres`** – uruchamia symulację i zwraca gotowy wykres przebiegu epidemii (Podatni, Zakażeni, Wyzdrowiali) jako obraz `image/png`.
 
 ---
 
