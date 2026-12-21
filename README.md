@@ -4,12 +4,6 @@ Aplikacja realizuje **Temat nr 7: Symulator modelu epidemicznego**, umożliwiaj�
 
 ---
 
-## Zespół projektowy
-* **olqaaa** — architektura klas, wyjątki, strategie transmisji, modele epidemiczne (SIR, SIS), dokumentacja.
-* **Współautor** — warstwa usług (silnik symulacji, wielowątkowość), trwałość danych (JSON), REST API (FastAPI) i logowanie.
-
----
-
 ## Architektura i struktura projektu
 
 ```text
