@@ -1,9 +1,13 @@
+import io
 import logging
 import os
 from typing import List
 
+import matplotlib
+matplotlib.use("Agg")  # tryb bezokienkowy, wymagany dla serwera
+import matplotlib.pyplot as plt
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
 from modele.model_sir import ModelSIR
@@ -122,3 +126,32 @@ def uruchom_symulacje_wsadowo(lista_danych: List[DaneSymulacji]):
 
     wyniki = silnik.uruchom_wiele_rownolegle(zadania)
     return wyniki
+
+
+@app.post("/symuluj/wykres")
+def uruchom_symulacje_wykres(dane: DaneSymulacji):
+    wynik = uruchom_symulacje(dane)
+    przebieg = wynik["przebieg"]
+
+    dni = [krok["dzien"] for krok in przebieg]
+    podatni = [krok["podatni"] for krok in przebieg]
+    zakazeni = [krok["zakazeni"] for krok in przebieg]
+    wyzdrowiali = [krok["wyzdrowiali"] for krok in przebieg]
+
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.plot(dni, podatni, label="Podatni (S)", linewidth=2)
+    ax.plot(dni, zakazeni, label="Zakażeni (I)", linewidth=2)
+    ax.plot(dni, wyzdrowiali, label="Wyzdrowiali (R)", linewidth=2)
+
+    ax.set_title(f"Model {dane.model.upper()} | Strategia: {dane.strategia} ({dane.nazwa})")
+    ax.set_xlabel("Dzień symulacji")
+    ax.set_ylabel("Liczba osób")
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+
+    bufor = io.BytesIO()
+    fig.savefig(bufor, format="png", bbox_inches="tight", dpi=150)
+    plt.close(fig)
+    bufor.seek(0)
+
+    return Response(content=bufor.getvalue(), media_type="image/png")
